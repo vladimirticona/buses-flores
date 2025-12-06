@@ -1,0 +1,898 @@
+<?php
+session_start();
+include 'config.php';
+
+if (!isset($_GET['viaje_id'])) {
+    header('Location: index.php');
+    exit;
+}
+
+$viaje_id = intval($_GET['viaje_id']);
+
+$queryViaje = "
+    SELECT v.*, b.modelo, r.precio_primer_piso, r.precio_segundo_piso,
+           c1.nombre as origen, c2.nombre as destino
+    FROM viajes v
+    JOIN buses b ON v.bus_id = b.id
+    JOIN rutas r ON v.ruta_id = r.id
+    JOIN ciudades c1 ON r.ciudad_origen_id = c1.id
+    JOIN ciudades c2 ON r.ciudad_destino_id = c2.id
+    WHERE v.id = $viaje_id
+";
+
+$result_viaje = $conexion->query($queryViaje);
+if (!$result_viaje || $result_viaje->num_rows == 0) {
+    header('Location: index.php');
+    exit;
+}
+$viaje = $result_viaje->fetch_assoc();
+
+$queryAsientos = "
+    SELECT id, numero, piso, estado 
+    FROM asientos 
+    WHERE viaje_id = $viaje_id 
+    ORDER BY piso ASC, numero ASC
+";
+$resultAsientos = $conexion->query($queryAsientos);
+
+$asientos_mapa = [];
+while ($asiento = $resultAsientos->fetch_assoc()) {
+    $asientos_mapa[$asiento['id']] = $asiento;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['guardar_pasajero'])) {
+    $asiento_id = intval($_POST['asiento_id'] ?? 0);
+    $asiento_numero = intval($_POST['asiento_numero'] ?? 0);
+    $asiento_piso = intval($_POST['asiento_piso'] ?? 0);
+    $asiento_precio = floatval($_POST['asiento_precio'] ?? 0);
+    
+    $pasajero = [
+        'tipo_documento' => $_POST['tipo_documento'] ?? '',
+        'numero_documento' => $_POST['numero_documento'] ?? '',
+        'nombres' => $_POST['nombres'] ?? '',
+        'apellido_paterno' => $_POST['apellido_paterno'] ?? '',
+        'apellido_materno' => $_POST['apellido_materno'] ?? '',
+        'fecha_nacimiento' => $_POST['fecha_nacimiento'] ?? '',
+        'telefono' => $_POST['telefono'] ?? '',
+        'email' => $_POST['email'] ?? '',
+        'genero' => $_POST['genero'] ?? ''
+    ];
+    
+    $camposRequeridos = ['tipo_documento', 'numero_documento', 'nombres', 'apellido_paterno', 
+                        'fecha_nacimiento', 'telefono', 'email', 'genero'];
+    $valido = true;
+    foreach ($camposRequeridos as $campo) {
+        if (empty($pasajero[$campo])) {
+            $valido = false;
+            break;
+        }
+    }
+    
+    if ($valido && $asiento_id > 0) {
+        if (!isset($_SESSION['asientos_seleccionados'])) {
+            $_SESSION['asientos_seleccionados'] = [];
+        }
+        
+        $_SESSION['asientos_seleccionados'][$asiento_id] = [
+            'id' => $asiento_id,
+            'numero' => $asiento_numero,
+            'piso' => $asiento_piso,
+            'precio' => $asiento_precio,
+            'pasajero' => $pasajero
+        ];
+        
+        $_SESSION['viaje_id'] = $viaje_id;
+        
+        echo json_encode(['success' => true]);
+        exit;
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Complete todos los campos requeridos']);
+        exit;
+    }
+}
+
+$asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleccionar Asientos - Flores</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 30px;
+        }
+        .info-panel {
+            width: 350px;
+            flex-shrink: 0;
+        }
+        .info-box {
+            background: #ff9800;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .info-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        .info-content strong {
+            color: #333;
+            display: block;
+            margin-top: 8px;
+        }
+        .legend {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 12px;
+        }
+        .legend-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .legend-color {
+            width: 25px;
+            height: 25px;
+            border-radius: 3px;
+            border: 1px solid #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .legend-ocupado {
+            background: #333;
+        }
+        .legend-seleccionado {
+            background: #ff9800;
+            border: 1px solid #ff9800;
+        }
+        .legend-disponible {
+            background: white;
+            border: 2px solid #999;
+        }
+        .main-content {
+            flex: 1;
+        }
+        .buses-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .piso-titulo {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #333;
+            text-align: center;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .bus-floor {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .bus-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+        }
+        .asiento-btn {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #999;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            background: white;
+            color: #333;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .asiento-btn.disponible {
+            background: white;
+            border: 2px solid #4CAF50;
+            color: #333;
+        }
+        .asiento-btn.disponible:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+        .asiento-btn.ocupado {
+            background: #333;
+            color: white;
+            border: 2px solid #333;
+            cursor: not-allowed;
+        }
+        .asiento-btn.seleccionado {
+            background: #ff9800;
+            border: 2px solid #ff9800;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 2px 10px rgba(255, 152, 0, 0.4);
+        }
+        .asiento-numero {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .asiento-precio {
+            font-size: 10px;
+            margin-top: 2px;
+        }
+        .pasillo {
+            width: 100px;
+            background: #666;
+            color: white;
+            text-align: center;
+            padding: 10px 5px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 3px;
+            margin: 0 20px;
+        }
+        .escalera {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #888;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            z-index: 2;
+        }
+        .tv-area {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2196F3;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 2;
+        }
+        .row-label {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+        }
+        .form-section {
+            display: none;
+        }
+        .form-section.active {
+            display: block;
+        }
+        .formulario-pasajero {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .formulario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ff9800;
+        }
+        .formulario-titulo {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        .btn-eliminar {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 12px;
+            color: #333;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff9800;
+            box-shadow: 0 0 5px rgba(255, 152, 0, 0.3);
+        }
+        .required::after {
+            content: ' *';
+            color: #f44336;
+        }
+        .total-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: none;
+        }
+        .total-section.active {
+            display: block;
+        }
+        .total-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .total-amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff9800;
+            text-align: right;
+        }
+        .botones {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-volver {
+            background: #f44336;
+            color: white;
+        }
+        .btn-volver:hover {
+            background: #d32f2f;
+        }
+        .btn-continuar {
+            background: #4CAF50;
+            color: white;
+        }
+        .btn-continuar:hover {
+            background: #45a049;
+        }
+        .btn-continuar:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .btn-guardar {
+            background: #2196F3;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn-guardar:hover {
+            background: #0b7dda;
+        }
+        .mensaje-vacio {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+            font-style: italic;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .conductor-area {
+            background: #795548;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .seat-pair {
+            display: flex;
+            gap: 5px;
+        }
+        .section-divider {
+            height: 2px;
+            background: #ddd;
+            margin: 30px 0;
+            position: relative;
+        }
+        .section-divider::after {
+            content: '🚽 BAÑO';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 0 10px;
+            font-size: 11px;
+            color: #666;
+        }
+        .entrada-area {
+            background: #9C27B0;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Panel Izquierdo -->
+        <div class="info-panel">
+            <div class="info-box">Información de Viaje</div>
+            <div class="info-content">
+                <strong>Ruta:</strong> <?= htmlspecialchars($viaje['origen'] ?? '') ?> - <?= htmlspecialchars($viaje['destino'] ?? '') ?>
+                <strong>Servicio:</strong> <?= htmlspecialchars($viaje['modelo'] ?? '') ?>
+                <strong>Hora Viaje:</strong> <?= substr($viaje['hora_salida'] ?? '', 0, 5) ?>
+                <strong>Fecha Viaje:</strong> <?= $viaje['fecha'] ?? '' ?>
+                <strong>Precio (1° Piso):</strong> S/ <?= number_format($viaje['precio_primer_piso'] ?? 0, 2) ?>
+                <strong>Precio (2° Piso):</strong> S/ <?= number_format($viaje['precio_segundo_piso'] ?? 0, 2) ?>
+            </div>
+
+            <div class="legend">
+                <div class="legend-title">Leyenda</div>
+                <div class="legend-item">
+                    <div class="legend-color legend-disponible"></div>
+                    <span>Disponible</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-ocupado"></div>
+                    <span>Ocupado</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-seleccionado"></div>
+                    <span>Seleccionado</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Derecho -->
+        <div class="main-content">
+            <div class="buses-container">
+                <!-- PRIMER PISO -->
+                <div class="piso-titulo">1° PISO</div>
+                <div class="conductor-area">🚗 ÁREA DEL CONDUCTOR</div>
+                
+                <div class="bus-floor">
+                    <!-- Fila 1 (Asientos 45-48) -->
+                    <div class="bus-row">
+                        <div class="tv-area">📺 TELEVISOR</div>
+                        <div class="row-label">Fila 1</div>
+                        <?php for($num = 45; $num <= 48; $num++): ?>
+                            <?php 
+                            $asiento = null;
+                            foreach($asientos_mapa as $a) {
+                                if($a['numero'] == $num && $a['piso'] == 1) {
+                                    $asiento = $a;
+                                    break;
+                                }
+                            }
+                            if(!$asiento) continue;
+                            $estado = $asiento['estado'];
+                            $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                            $precio = $viaje['precio_primer_piso'];
+                            ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $num ?>, 1, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <span class="asiento-numero"><?= $num ?></span>
+                                <span class="asiento-precio">S/ <?= number_format($precio, 0) ?></span>
+                            </button>
+                        <?php endfor; ?>
+                    </div>
+
+                    <!-- Fila 2 (Asientos 49-52) -->
+                    <div class="bus-row">
+                        <div class="row-label">Fila 2</div>
+                        <?php for($num = 49; $num <= 52; $num++): ?>
+                            <?php 
+                            $asiento = null;
+                            foreach($asientos_mapa as $a) {
+                                if($a['numero'] == $num && $a['piso'] == 1) {
+                                    $asiento = $a;
+                                    break;
+                                }
+                            }
+                            if(!$asiento) continue;
+                            $estado = $asiento['estado'];
+                            $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                            $precio = $viaje['precio_primer_piso'];
+                            ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $num ?>, 1, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <span class="asiento-numero"><?= $num ?></span>
+                                <span class="asiento-precio">S/ <?= number_format($precio, 0) ?></span>
+                            </button>
+                        <?php endfor; ?>
+                    </div>
+
+                    <!-- Fila 3 (Asientos 53-56) -->
+                    <div class="bus-row">
+                        <div class="row-label">Fila 3</div>
+                        <?php for($num = 53; $num <= 56; $num++): ?>
+                            <?php 
+                            $asiento = null;
+                            foreach($asientos_mapa as $a) {
+                                if($a['numero'] == $num && $a['piso'] == 1) {
+                                    $asiento = $a;
+                                    break;
+                                }
+                            }
+                            if(!$asiento) continue;
+                            $estado = $asiento['estado'];
+                            $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                            $precio = $viaje['precio_primer_piso'];
+                            ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $num ?>, 1, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <span class="asiento-numero"><?= $num ?></span>
+                                <span class="asiento-precio">S/ <?= number_format($precio, 0) ?></span>
+                            </button>
+                        <?php endfor; ?>
+                    </div>
+
+                    <div class="entrada-area">🚪 ENTRADA / SALIDA</div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- SEGUNDO PISO -->
+                <div class="piso-titulo">2° PISO</div>
+                <div class="escalera" style="top: 10px;">🔼 ESCALERAS</div>
+                
+                <div class="bus-floor">
+                    <!-- Filas de asientos del segundo piso en pares -->
+                    <?php 
+                    $filas_segundo_piso = [
+                        1 => [1, 2, 3, 4],
+                        2 => [5, 6, 7, 8],
+                        3 => [9, 10, 11, 12],
+                        4 => [13, 14, 15, 16],
+                        5 => [17, 18, 19, 20],
+                        6 => [21, 22, 23, 24],
+                        7 => [25, 26, 27, 28],
+                        8 => [29, 30, 31, 32],
+                        9 => [33, 34, 35, 36],
+                        10 => [37, 38, 39, 40],
+                        11 => [41, 42, 43, 44]
+                    ];
+                    
+                    foreach($filas_segundo_piso as $fila => $numeros):
+                    ?>
+                    <div class="bus-row">
+                        <div class="row-label">Fila <?= $fila ?></div>
+                        <?php foreach($numeros as $num): ?>
+                            <?php 
+                            $asiento = null;
+                            foreach($asientos_mapa as $a) {
+                                if($a['numero'] == $num && $a['piso'] == 2) {
+                                    $asiento = $a;
+                                    break;
+                                }
+                            }
+                            if(!$asiento) continue;
+                            $estado = $asiento['estado'];
+                            $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                            $precio = $viaje['precio_segundo_piso'];
+                            ?>
+                            <div class="seat-pair">
+                                <button type="button" 
+                                        class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                        id="asiento-<?= $asiento['id'] ?>"
+                                        onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $num ?>, 2, <?= $precio ?>)"
+                                        <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                    <span class="asiento-numero"><?= $num ?></span>
+                                    <span class="asiento-precio">S/ <?= number_format($precio, 0) ?></span>
+                                </button>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endforeach; ?>
+                    
+                    <div class="tv-area" style="top: auto; bottom: 10px;">📺 TELEVISOR</div>
+                </div>
+            </div>
+
+            <!-- FORMULARIOS -->
+            <div id="formContainer" class="form-section">
+                <div id="formularios"></div>
+                
+                <div class="total-section" id="totalSection">
+                    <div class="total-label">TOTAL A PAGAR</div>
+                    <div class="total-amount" id="totalMonto">S/ 0.00</div>
+                </div>
+
+                <div class="botones">
+                    <a href="index.php" class="btn btn-volver">Cancelar</a>
+                    <button type="button" class="btn btn-continuar" onclick="continuarAlPago()">
+                        Continuar al Pago
+                    </button>
+                </div>
+            </div>
+
+            <div id="mensajeVacio" class="mensaje-vacio">
+                Selecciona un asiento para agregar datos personales
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let asientosTemporales = {};
+        const viaje_id = <?= $viaje_id ?>;
+        const precio_p1 = <?= $viaje['precio_primer_piso'] ?? 0 ?>;
+        const precio_p2 = <?= $viaje['precio_segundo_piso'] ?? 0 ?>;
+
+        function toggleAsiento(id, numero, piso, precio) {
+            const btn = document.getElementById('asiento-' + id);
+            
+            if (asientosTemporales[id]) {
+                delete asientosTemporales[id];
+                btn.classList.remove('seleccionado');
+                btn.classList.add('disponible');
+            } else {
+                asientosTemporales[id] = {
+                    id: id,
+                    numero: numero,
+                    piso: piso,
+                    precio: precio,
+                    datos: null
+                };
+                btn.classList.add('seleccionado');
+                btn.classList.remove('disponible');
+            }
+            
+            actualizarFormularios();
+        }
+
+        function actualizarFormularios() {
+            const container = document.getElementById('formularios');
+            const formContainer = document.getElementById('formContainer');
+            const mensajeVacio = document.getElementById('mensajeVacio');
+            const totalSection = document.getElementById('totalSection');
+            
+            container.innerHTML = '';
+            
+            if (Object.keys(asientosTemporales).length === 0) {
+                formContainer.classList.remove('active');
+                mensajeVacio.style.display = 'block';
+                totalSection.classList.remove('active');
+                return;
+            }
+            
+            formContainer.classList.add('active');
+            mensajeVacio.style.display = 'none';
+            totalSection.classList.add('active');
+            
+            let total = 0;
+            for (const id in asientosTemporales) {
+                const asiento = asientosTemporales[id];
+                total += asiento.precio;
+                const formId = 'form-' + id;
+                
+                const html = `
+                    <div class="formulario-pasajero">
+                        <div class="formulario-header">
+                            <div class="formulario-titulo">Asiento ${asiento.numero} (${asiento.piso}° Piso) - S/ ${asiento.precio.toFixed(2)}</div>
+                            <button type="button" class="btn-eliminar" onclick="eliminarAsientoTemporal(${id})">✕ Eliminar</button>
+                        </div>
+                        
+                        <form id="${formId}" class="formulario-datos">
+                            <input type="hidden" name="asiento_id" value="${id}">
+                            <input type="hidden" name="asiento_numero" value="${asiento.numero}">
+                            <input type="hidden" name="asiento_piso" value="${asiento.piso}">
+                            <input type="hidden" name="asiento_precio" value="${asiento.precio}">
+                            
+                            <div class="form-group">
+                                <label class="required">Tipo de Documento</label>
+                                <select name="tipo_documento" required>
+                                    <option value="">Seleccionar</option>
+                                    <option value="DNI">DNI</option>
+                                    <option value="PASAPORTE">PASAPORTE</option>
+                                    <option value="CARNET">CARNET</option>
+                                    <option value="CEDULA">CÉDULA</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">Número Documento</label>
+                                <input type="text" name="numero_documento" required placeholder="Ej: 12345678">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">Nombres</label>
+                                <input type="text" name="nombres" required placeholder="Nombre completo">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">Apellido Paterno</label>
+                                <input type="text" name="apellido_paterno" required placeholder="Apellido paterno">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Apellido Materno</label>
+                                <input type="text" name="apellido_materno" placeholder="Apellido materno">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">Fecha de Nacimiento</label>
+                                <input type="date" name="fecha_nacimiento" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">Teléfono</label>
+                                <input type="tel" name="telefono" required placeholder="Ej: 987654321">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">Email</label>
+                                <input type="email" name="email" required placeholder="tu@email.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">Género</label>
+                                <select name="genero" required>
+                                    <option value="">Seleccionar</option>
+                                    <option value="Masculino">Masculino</option>
+                                    <option value="Femenino">Femenino</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+
+                            <button type="button" class="btn btn-guardar" onclick="guardarPasajero(${id})">
+                                Guardar Datos
+                            </button>
+                        </form>
+                    </div>
+                `;
+                
+                container.insertAdjacentHTML('beforeend', html);
+            }
+
+            document.getElementById('totalMonto').textContent = 'S/ ' + total.toFixed(2);
+        }
+
+        function eliminarAsientoTemporal(id) {
+            delete asientosTemporales[id];
+            const btn = document.getElementById('asiento-' + id);
+            if (btn) {
+                btn.classList.remove('seleccionado');
+                btn.classList.add('disponible');
+            }
+            actualizarFormularios();
+        }
+
+        function guardarPasajero(asientoId) {
+            const form = document.getElementById('form-' + asientoId);
+            
+            if (!form.checkValidity()) {
+                alert('Complete todos los campos requeridos');
+                form.reportValidity();
+                return;
+            }
+
+            const formData = new FormData(form);
+            formData.append('guardar_pasajero', '1');
+
+            fetch('seleccionar_asientos.php?viaje_id=' + viaje_id, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    asientosTemporales[asientoId].datos = 'guardado';
+                    form.style.opacity = '0.6';
+                    form.style.pointerEvents = 'none';
+                    const btn = form.querySelector('.btn-guardar');
+                    btn.textContent = '✓ Datos Guardados';
+                    btn.disabled = true;
+                    btn.style.background = '#4CAF50';
+                } else {
+                    alert(data.message || 'Error al guardar');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al procesar');
+            });
+        }
+
+        function continuarAlPago() {
+            const conDatos = Object.values(asientosTemporales).filter(a => a.datos === 'guardado').length;
+            const total = Object.keys(asientosTemporales).length;
+            
+            if (conDatos === 0) {
+                alert('Por guarda los datos de al menos un pasajero');
+                return;
+            }
+            
+            if (conDatos < total) {
+                alert('Por guarda los datos de todos los pasajeros');
+                return;
+            }
+            
+            window.location.href = 'metodo_pago.php?viaje_id=' + viaje_id;
+        }
+    </script>
+</body>
+</html>
