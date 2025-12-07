@@ -111,30 +111,31 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
             padding: 20px;
         }
         .container {
-            max-width: 1400px;
+            max-width: 1200px;
             margin: 0 auto;
             display: flex;
             gap: 30px;
         }
         .info-panel {
-            width: 350px;
+            width: 280px;
             flex-shrink: 0;
         }
         .info-box {
             background: #ff9800;
             color: white;
-            padding: 20px;
+            padding: 15px;
             border-radius: 8px;
             margin-bottom: 20px;
             font-weight: bold;
             text-align: center;
+            font-size: 14px;
         }
         .info-content {
             background: white;
-            padding: 20px;
+            padding: 15px;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            font-size: 13px;
+            font-size: 12px;
             line-height: 1.8;
         }
         .info-content strong {
@@ -144,39 +145,34 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
         }
         .legend {
             background: white;
-            padding: 20px;
+            padding: 15px;
             border-radius: 8px;
             margin-top: 20px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            font-size: 12px;
+            font-size: 11px;
         }
         .legend-title {
             font-weight: bold;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             text-align: center;
         }
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 8px;
         }
         .legend-color {
-            width: 25px;
-            height: 25px;
+            width: 22px;
+            height: 22px;
             border-radius: 3px;
             border: 1px solid #999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
         }
         .legend-ocupado {
             background: #333;
         }
         .legend-seleccionado {
             background: #ff9800;
-            border: 1px solid #ff9800;
         }
         .legend-disponible {
             background: white;
@@ -187,59 +183,62 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
         }
         .buses-container {
             background: white;
-            padding: 30px;
+            padding: 20px;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             margin-bottom: 20px;
         }
-        .piso-titulo {
-            font-weight: bold;
-            font-size: 16px;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #333;
-            text-align: center;
-            background: #f0f0f0;
-            padding: 10px;
+        .piso-section {
+            border: 2px solid #ddd;
+            padding: 25px 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            background: #fafafa;
+            position: relative;
+        }
+        .piso-label {
+            position: absolute;
+            left: -35px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #333;
+            color: white;
+            padding: 30px 8px;
             border-radius: 5px;
+            font-weight: bold;
+            font-size: 11px;
+            writing-mode: vertical-rl;
+            text-align: center;
         }
-        .bus-floor {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            margin-bottom: 40px;
-            position: relative;
-        }
-        .bus-row {
-            display: flex;
-            justify-content: center;
+        .bus-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 55px);
             gap: 15px;
-            position: relative;
+            justify-content: center;
+            margin: 15px 0;
         }
         .asiento-btn {
-            width: 60px;
-            height: 60px;
+            width: 55px;
+            height: 45px;
             border: 2px solid #999;
-            border-radius: 5px;
+            border-radius: 4px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 12px;
             background: white;
             color: #333;
-            transition: all 0.3s;
+            transition: all 0.2s;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            position: relative;
         }
         .asiento-btn.disponible {
             background: white;
-            border: 2px solid #4CAF50;
-            color: #333;
+            border: 2px solid #999;
         }
         .asiento-btn.disponible:hover {
-            transform: scale(1.1);
+            transform: scale(1.05);
+            border-color: #4CAF50;
             box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
         }
         .asiento-btn.ocupado {
@@ -252,61 +251,27 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
             background: #ff9800;
             border: 2px solid #ff9800;
             color: white;
-            transform: scale(1.1);
-            box-shadow: 0 2px 10px rgba(255, 152, 0, 0.4);
+            transform: scale(1.05);
         }
-        .asiento-numero {
-            font-size: 16px;
+        .special-element {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
             font-weight: bold;
-        }
-        .asiento-precio {
-            font-size: 10px;
-            margin-top: 2px;
-        }
-        .pasillo {
-            width: 100px;
-            background: #666;
             color: white;
-            text-align: center;
-            padding: 10px 5px;
-            font-size: 11px;
-            font-weight: bold;
-            border-radius: 3px;
-            margin: 0 20px;
+            border-radius: 4px;
+            padding: 5px 2px;
+            height: 45px;
+        }
+        .tv {
+            background: #666;
         }
         .escalera {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
             background: #888;
-            color: white;
-            padding: 5px 15px;
-            border-radius: 3px;
-            font-size: 11px;
-            font-weight: bold;
-            z-index: 2;
         }
-        .tv-area {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #2196F3;
-            color: white;
-            padding: 8px 20px;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: bold;
-            z-index: 2;
-        }
-        .row-label {
-            position: absolute;
-            left: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 12px;
-            color: #666;
-            font-weight: bold;
+        .empty-space {
+            background: transparent;
         }
         .form-section {
             display: none;
@@ -316,21 +281,21 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
         }
         .formulario-pasajero {
             background: white;
-            padding: 20px;
+            padding: 15px;
             border-radius: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
         .formulario-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
-            padding-bottom: 15px;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
             border-bottom: 2px solid #ff9800;
         }
         .formulario-titulo {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: bold;
             color: #333;
         }
@@ -341,31 +306,30 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
             padding: 5px 10px;
             border-radius: 3px;
             cursor: pointer;
-            font-size: 12px;
+            font-size: 11px;
         }
         .form-group {
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
         .form-group label {
             display: block;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 11px;
             color: #333;
         }
         .form-group input,
         .form-group select {
             width: 100%;
-            padding: 8px;
+            padding: 7px;
             border: 1px solid #ddd;
             border-radius: 4px;
-            font-size: 12px;
+            font-size: 11px;
         }
         .form-group input:focus,
         .form-group select:focus {
             outline: none;
             border-color: #ff9800;
-            box-shadow: 0 0 5px rgba(255, 152, 0, 0.3);
         }
         .required::after {
             content: ' *';
@@ -373,9 +337,9 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
         }
         .total-section {
             background: white;
-            padding: 20px;
+            padding: 15px;
             border-radius: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             display: none;
         }
@@ -383,12 +347,12 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
             display: block;
         }
         .total-label {
-            font-size: 14px;
+            font-size: 13px;
             color: #666;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .total-amount {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: bold;
             color: #ff9800;
             text-align: right;
@@ -396,17 +360,19 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
         .botones {
             display: flex;
             gap: 15px;
-            margin-top: 20px;
+            margin-top: 15px;
         }
         .btn {
             flex: 1;
-            padding: 12px;
+            padding: 10px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
             transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
         }
         .btn-volver {
             background: #f44336;
@@ -422,15 +388,11 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
         .btn-continuar:hover {
             background: #45a049;
         }
-        .btn-continuar:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
         .btn-guardar {
             background: #2196F3;
             color: white;
             width: 100%;
-            margin-top: 10px;
+            margin-top: 8px;
         }
         .btn-guardar:hover {
             background: #0b7dda;
@@ -438,52 +400,11 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
         .mensaje-vacio {
             text-align: center;
             color: #999;
-            padding: 40px 20px;
+            padding: 30px 20px;
             font-style: italic;
             background: white;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .conductor-area {
-            background: #795548;
-            color: white;
-            padding: 10px;
-            text-align: center;
-            font-size: 12px;
-            font-weight: bold;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-        .seat-pair {
-            display: flex;
-            gap: 5px;
-        }
-        .section-divider {
-            height: 2px;
-            background: #ddd;
-            margin: 30px 0;
-            position: relative;
-        }
-        .section-divider::after {
-            content: '🚽 BAÑO';
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
-            padding: 0 10px;
-            font-size: 11px;
-            color: #666;
-        }
-        .entrada-area {
-            background: #9C27B0;
-            color: white;
-            padding: 8px 15px;
-            border-radius: 5px;
-            font-size: 11px;
-            font-weight: bold;
-            text-align: center;
-            margin-top: 20px;
         }
     </style>
 </head>
@@ -521,155 +442,479 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
         <!-- Panel Derecho -->
         <div class="main-content">
             <div class="buses-container">
-                <!-- PRIMER PISO -->
-                <div class="piso-titulo">1° PISO</div>
-                <div class="conductor-area">🚗 ÁREA DEL CONDUCTOR</div>
-                
-                <div class="bus-floor">
-                    <!-- Fila 1 (Asientos 45-48) -->
-                    <div class="bus-row">
-                        <div class="tv-area">📺 TELEVISOR</div>
-                        <div class="row-label">Fila 1</div>
-                        <?php for($num = 45; $num <= 48; $num++): ?>
-                            <?php 
-                            $asiento = null;
-                            foreach($asientos_mapa as $a) {
-                                if($a['numero'] == $num && $a['piso'] == 1) {
-                                    $asiento = $a;
-                                    break;
+                <!-- PRIMER PISO - ORGANIZACIÓN ESPECÍFICA -->
+                <div class="piso-section">
+                    <div class="piso-label">1° Piso</div>
+                    
+                    <!-- Fila 1: 31, 32, TV, 33 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila1_p1 = [31, 32, 'TV', 33];
+                        foreach($fila1_p1 as $item):
+                            if($item === 'TV'):
+                        ?>
+                            <div class="special-element tv">📺</div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 1) {
+                                        $asiento = $a;
+                                        break;
+                                    }
                                 }
-                            }
-                            if(!$asiento) continue;
-                            $estado = $asiento['estado'];
-                            $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
-                            $precio = $viaje['precio_primer_piso'];
-                            ?>
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_primer_piso'];
+                        ?>
                             <button type="button" 
                                     class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
                                     id="asiento-<?= $asiento['id'] ?>"
-                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $num ?>, 1, <?= $precio ?>)"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 1, <?= $precio ?>)"
                                     <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
-                                <span class="asiento-numero"><?= $num ?></span>
-                                <span class="asiento-precio">S/ <?= number_format($precio, 0) ?></span>
+                                <?= $item ?>
                             </button>
-                        <?php endfor; ?>
+                        <?php endif; endforeach; ?>
                     </div>
 
-                    <!-- Fila 2 (Asientos 49-52) -->
-                    <div class="bus-row">
-                        <div class="row-label">Fila 2</div>
-                        <?php for($num = 49; $num <= 52; $num++): ?>
-                            <?php 
-                            $asiento = null;
-                            foreach($asientos_mapa as $a) {
-                                if($a['numero'] == $num && $a['piso'] == 1) {
-                                    $asiento = $a;
-                                    break;
+                    <!-- Fila 2: 34, 35, vacío, 36 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila2_p1 = [34, 35, 'EMPTY', 36];
+                        foreach($fila2_p1 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 1) {
+                                        $asiento = $a;
+                                        break;
+                                    }
                                 }
-                            }
-                            if(!$asiento) continue;
-                            $estado = $asiento['estado'];
-                            $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
-                            $precio = $viaje['precio_primer_piso'];
-                            ?>
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_primer_piso'];
+                        ?>
                             <button type="button" 
                                     class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
                                     id="asiento-<?= $asiento['id'] ?>"
-                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $num ?>, 1, <?= $precio ?>)"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 1, <?= $precio ?>)"
                                     <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
-                                <span class="asiento-numero"><?= $num ?></span>
-                                <span class="asiento-precio">S/ <?= number_format($precio, 0) ?></span>
+                                <?= $item ?>
                             </button>
-                        <?php endfor; ?>
+                        <?php endif; endforeach; ?>
                     </div>
 
-                    <!-- Fila 3 (Asientos 53-56) -->
-                    <div class="bus-row">
-                        <div class="row-label">Fila 3</div>
-                        <?php for($num = 53; $num <= 56; $num++): ?>
-                            <?php 
-                            $asiento = null;
-                            foreach($asientos_mapa as $a) {
-                                if($a['numero'] == $num && $a['piso'] == 1) {
-                                    $asiento = $a;
-                                    break;
+                    <!-- Fila 3: 37, 38, vacío, 39 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila3_p1 = [37, 38, 'EMPTY', 39];
+                        foreach($fila3_p1 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 1) {
+                                        $asiento = $a;
+                                        break;
+                                    }
                                 }
-                            }
-                            if(!$asiento) continue;
-                            $estado = $asiento['estado'];
-                            $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
-                            $precio = $viaje['precio_primer_piso'];
-                            ?>
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_primer_piso'];
+                        ?>
                             <button type="button" 
                                     class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
                                     id="asiento-<?= $asiento['id'] ?>"
-                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $num ?>, 1, <?= $precio ?>)"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 1, <?= $precio ?>)"
                                     <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
-                                <span class="asiento-numero"><?= $num ?></span>
-                                <span class="asiento-precio">S/ <?= number_format($precio, 0) ?></span>
+                                <?= $item ?>
                             </button>
-                        <?php endfor; ?>
+                        <?php endif; endforeach; ?>
                     </div>
 
-                    <div class="entrada-area">🚪 ENTRADA / SALIDA</div>
+                    <!-- Fila 4: 40, 41, vacío, 42 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila4_p1 = [40, 41, 'EMPTY', 42];
+                        foreach($fila4_p1 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 1) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_primer_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 1, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= $item ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
                 </div>
 
-                <div class="section-divider"></div>
-
-                <!-- SEGUNDO PISO -->
-                <div class="piso-titulo">2° PISO</div>
-                <div class="escalera" style="top: 10px;">🔼 ESCALERAS</div>
-                
-                <div class="bus-floor">
-                    <!-- Filas de asientos del segundo piso en pares -->
-                    <?php 
-                    $filas_segundo_piso = [
-                        1 => [1, 2, 3, 4],
-                        2 => [5, 6, 7, 8],
-                        3 => [9, 10, 11, 12],
-                        4 => [13, 14, 15, 16],
-                        5 => [17, 18, 19, 20],
-                        6 => [21, 22, 23, 24],
-                        7 => [25, 26, 27, 28],
-                        8 => [29, 30, 31, 32],
-                        9 => [33, 34, 35, 36],
-                        10 => [37, 38, 39, 40],
-                        11 => [41, 42, 43, 44]
-                    ];
+                <!-- SEGUNDO PISO - SIN ESPACIOS EXTRA -->
+                <div class="piso-section">
+                    <div class="piso-label">2° Piso</div>
                     
-                    foreach($filas_segundo_piso as $fila => $numeros):
-                    ?>
-                    <div class="bus-row">
-                        <div class="row-label">Fila <?= $fila ?></div>
-                        <?php foreach($numeros as $num): ?>
-                            <?php 
-                            $asiento = null;
-                            foreach($asientos_mapa as $a) {
-                                if($a['numero'] == $num && $a['piso'] == 2) {
-                                    $asiento = $a;
-                                    break;
+                    <!-- Fila 1: 01, 02, TV, 03 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila1_p2 = [1, 2, 'TV', 3];
+                        foreach($fila1_p2 as $item):
+                            if($item === 'TV'):
+                        ?>
+                            <div class="special-element tv">📺</div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
                                 }
-                            }
-                            if(!$asiento) continue;
-                            $estado = $asiento['estado'];
-                            $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
-                            $precio = $viaje['precio_segundo_piso'];
-                            ?>
-                            <div class="seat-pair">
-                                <button type="button" 
-                                        class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
-                                        id="asiento-<?= $asiento['id'] ?>"
-                                        onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $num ?>, 2, <?= $precio ?>)"
-                                        <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
-                                    <span class="asiento-numero"><?= $num ?></span>
-                                    <span class="asiento-precio">S/ <?= number_format($precio, 0) ?></span>
-                                </button>
-                            </div>
-                        <?php endforeach; ?>
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
                     </div>
-                    <?php endforeach; ?>
-                    
-                    <div class="tv-area" style="top: auto; bottom: 10px;">📺 TELEVISOR</div>
+
+                    <!-- Fila 2: 04, 05, ESCALERA, ESCALERA -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila2_p2 = [4, 5, 'ESCALERA', 'ESCALERA'];
+                        foreach($fila2_p2 as $item):
+                            if($item === 'ESCALERA'):
+                        ?>
+                            <div class="special-element escalera">↗️</div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
+
+                    <!-- Fila 3: 06, 07 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila3_p2 = [6, 7, 'EMPTY', 'EMPTY'];
+                        foreach($fila3_p2 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
+
+                    <!-- Fila 4: 08, 09 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila4_p2 = [8, 9, 'EMPTY', 'EMPTY'];
+                        foreach($fila4_p2 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
+
+                    <!-- Fila 5: 10, 11, TV, 12 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila5_p2 = [10, 11, 'TV', 12];
+                        foreach($fila5_p2 as $item):
+                            if($item === 'TV'):
+                        ?>
+                            <div class="special-element tv">📺</div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
+
+                    <!-- Fila 6: 13, 14, vacío, 15 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila6_p2 = [13, 14, 'EMPTY', 15];
+                        foreach($fila6_p2 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
+
+                    <!-- Fila 7: 16, 17, vacío, 18 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila7_p2 = [16, 17, 'EMPTY', 18];
+                        foreach($fila7_p2 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
+
+                    <!-- Fila 8: 19, 20, vacío, 21 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila8_p2 = [19, 20, 'EMPTY', 21];
+                        foreach($fila8_p2 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
+
+                    <!-- Fila 9: 22, 23, TV, 24 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila9_p2 = [22, 23, 'TV', 24];
+                        foreach($fila9_p2 as $item):
+                            if($item === 'TV'):
+                        ?>
+                            <div class="special-element tv">📺</div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
+
+                    <!-- Fila 10: 25, 26, vacío, 27 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila10_p2 = [25, 26, 'EMPTY', 27];
+                        foreach($fila10_p2 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
+
+                    <!-- Fila 11: 28, 29, vacío, 30 -->
+                    <div class="bus-grid">
+                        <?php
+                        $fila11_p2 = [28, 29, 'EMPTY', 30];
+                        foreach($fila11_p2 as $item):
+                            if($item === 'EMPTY'):
+                        ?>
+                            <div class="empty-space"></div>
+                        <?php else:
+                                $asiento = null;
+                                foreach($asientos_mapa as $a) {
+                                    if($a['numero'] == $item && $a['piso'] == 2) {
+                                        $asiento = $a;
+                                        break;
+                                    }
+                                }
+                                if(!$asiento) continue;
+                                $estado = $asiento['estado'];
+                                $seleccionado = isset($asientosSeleccionados[$asiento['id']]);
+                                $precio = $viaje['precio_segundo_piso'];
+                        ?>
+                            <button type="button" 
+                                    class="asiento-btn <?= $estado ?> <?= $seleccionado ? 'seleccionado' : '' ?>"
+                                    id="asiento-<?= $asiento['id'] ?>"
+                                    onclick="toggleAsiento(<?= $asiento['id'] ?>, <?= $item ?>, 2, <?= $precio ?>)"
+                                    <?= $estado == 'ocupado' ? 'disabled' : '' ?>>
+                                <?= sprintf('%02d', $item) ?>
+                            </button>
+                        <?php endif; endforeach; ?>
+                    </div>
                 </div>
             </div>
 
@@ -882,12 +1127,12 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
             const total = Object.keys(asientosTemporales).length;
             
             if (conDatos === 0) {
-                alert('Por guarda los datos de al menos un pasajero');
+                alert('Por favor guarda los datos de al menos un pasajero');
                 return;
             }
             
             if (conDatos < total) {
-                alert('Por guarda los datos de todos los pasajeros');
+                alert('Por favor guarda los datos de todos los pasajeros');
                 return;
             }
             
