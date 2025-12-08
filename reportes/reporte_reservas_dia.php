@@ -57,19 +57,37 @@ $query = "
 
 $resultado = $conexion->query($query);
 
-// Calcular totales generales
+// CONSULTA CORREGIDA PARA LOS TOTALES
 $query_totales = "
     SELECT 
-        COUNT(DISTINCT v.id) as total_viajes,
-        SUM(CASE WHEN a.estado = 'ocupado' THEN 1 ELSE 0 END) as total_ocupados,
-        SUM(CASE WHEN a.estado = 'disponible' THEN 1 ELSE 0 END) as total_disponibles,
-        COUNT(a.id) as total_asientos,
-        IFNULL(SUM(res.precio), 0) as ingresos_totales
-    FROM viajes v
-    LEFT JOIN asientos a ON v.id = a.viaje_id
-    LEFT JOIN reservas res ON res.viaje_id = v.id AND res.estado = 'completada'
-    WHERE v.fecha = '$fecha_filtro'
+        -- Total de viajes
+        (SELECT COUNT(*) FROM viajes WHERE fecha = '$fecha_filtro') as total_viajes,
+        
+        -- Total de asientos ocupados (todos los viajes del día)
+        (SELECT COUNT(*) 
+         FROM asientos a 
+         INNER JOIN viajes v ON a.viaje_id = v.id 
+         WHERE v.fecha = '$fecha_filtro' AND a.estado = 'ocupado') as total_ocupados,
+        
+        -- Total de asientos disponibles
+        (SELECT COUNT(*) 
+         FROM asientos a 
+         INNER JOIN viajes v ON a.viaje_id = v.id 
+         WHERE v.fecha = '$fecha_filtro' AND a.estado = 'disponible') as total_disponibles,
+        
+        -- Total de asientos (ocupados + disponibles)
+        (SELECT COUNT(*) 
+         FROM asientos a 
+         INNER JOIN viajes v ON a.viaje_id = v.id 
+         WHERE v.fecha = '$fecha_filtro') as total_asientos,
+        
+        -- Ingresos totales (suma de reservas completadas de todos los viajes del día)
+        (SELECT IFNULL(SUM(r.precio), 0) 
+         FROM reservas r 
+         INNER JOIN viajes v ON r.viaje_id = v.id 
+         WHERE v.fecha = '$fecha_filtro' AND r.estado = 'completada') as ingresos_totales
 ";
+
 $result_totales = $conexion->query($query_totales);
 $totales = $result_totales->fetch_assoc();
 ?>
@@ -351,7 +369,7 @@ $totales = $result_totales->fetch_assoc();
         <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px; font-size: 12px; color: #666;">
             <strong>Nota:</strong> Este reporte muestra todos los viajes programados para la fecha seleccionada, 
             incluyendo ocupación en tiempo real, ingresos generados y disponibilidad de asientos.
-            <br><br>
+            <br><br> 
             <strong>Generado:</strong> <?= date('d/m/Y H:i:s') ?>
         </div>
     </div>
