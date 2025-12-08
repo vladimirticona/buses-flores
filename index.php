@@ -285,6 +285,7 @@ while($row = $ciudades->fetch_assoc()) {
             <a href="#">Mis compras por internet</a>
             <a href="#">Mi documento electronico</a>
             <a href="#">Seguimiento de envios</a>
+            <a href="reportes/index.php">📊 Reportes</a>
         </div>
     </header>
 
