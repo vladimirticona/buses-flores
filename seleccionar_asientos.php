@@ -2,12 +2,28 @@
 session_start();
 include 'config.php';
 
+// LIMPIAR SESIÓN ANTERIOR SI ES UN NUEVO VIAJE
+if (isset($_GET['viaje_id'])) {
+    $nuevo_viaje_id = intval($_GET['viaje_id']);
+    
+    // Si estamos seleccionando asientos para un nuevo viaje, limpiar sesión anterior
+    if (!isset($_SESSION['viaje_actual']) || $_SESSION['viaje_actual'] != $nuevo_viaje_id) {
+        unset($_SESSION['asientos_seleccionados']);
+    }
+    
+    // Guardar el viaje actual en sesión
+    $_SESSION['viaje_actual'] = $nuevo_viaje_id;
+}
+
 if (!isset($_GET['viaje_id'])) {
     header('Location: index.php');
     exit;
 }
 
 $viaje_id = intval($_GET['viaje_id']);
+
+// GUARDAR EL VIAJE_ID EN SESIÓN
+$_SESSION['viaje_id'] = $viaje_id;
 
 $queryViaje = "
     SELECT v.*, b.modelo, r.precio_primer_piso, r.precio_segundo_piso,
@@ -73,11 +89,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['guardar_pasajero'])) 
             $_SESSION['asientos_seleccionados'] = [];
         }
         
+        // AGREGAR VIAJE_ID A CADA ASIENTO PARA PODER FILTRAR
         $_SESSION['asientos_seleccionados'][$asiento_id] = [
             'id' => $asiento_id,
             'numero' => $asiento_numero,
             'piso' => $asiento_piso,
             'precio' => $asiento_precio,
+            'viaje_id' => $viaje_id,  // <-- AGREGADO: Guardar el viaje_id
             'pasajero' => $pasajero
         ];
         
@@ -91,7 +109,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['guardar_pasajero'])) 
     }
 }
 
+// FILTRAR SOLO ASIENTOS DEL VIAJE ACTUAL
 $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
+$asientosFiltrados = [];
+
+foreach ($asientosSeleccionados as $id => $asiento) {
+    if (is_array($asiento) && isset($asiento['viaje_id']) && $asiento['viaje_id'] == $viaje_id) {
+        $asientosFiltrados[$id] = $asiento;
+    }
+}
+
+$asientosSeleccionados = $asientosFiltrados;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -406,6 +434,14 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
+        .info-sesion {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 11px;
+            border-left: 4px solid #2196F3;
+        }
     </style>
 </head>
 <body>
@@ -420,6 +456,12 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
                 <strong>Fecha Viaje:</strong> <?= $viaje['fecha'] ?? '' ?>
                 <strong>Precio (1° Piso):</strong> S/ <?= number_format($viaje['precio_primer_piso'] ?? 0, 2) ?>
                 <strong>Precio (2° Piso):</strong> S/ <?= number_format($viaje['precio_segundo_piso'] ?? 0, 2) ?>
+            </div>
+
+            <!-- Información de sesión -->
+            <div class="info-sesion">
+                <strong>Viaje ID:</strong> <?= $viaje_id ?><br>
+                <strong>Asientos seleccionados:</strong> <?= count($asientosSeleccionados) ?>
             </div>
 
             <div class="legend">
@@ -947,6 +989,17 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
         const precio_p1 = <?= $viaje['precio_primer_piso'] ?? 0 ?>;
         const precio_p2 = <?= $viaje['precio_segundo_piso'] ?? 0 ?>;
 
+        // Inicializar asientos temporales con los ya seleccionados
+        <?php foreach ($asientosSeleccionados as $id => $asiento): ?>
+        asientosTemporales[<?= $id ?>] = {
+            id: <?= $id ?>,
+            numero: <?= $asiento['numero'] ?>,
+            piso: <?= $asiento['piso'] ?>,
+            precio: <?= $asiento['precio'] ?>,
+            datos: 'guardado'
+        };
+        <?php endforeach; ?>
+
         function toggleAsiento(id, numero, piso, precio) {
             const btn = document.getElementById('asiento-' + id);
             
@@ -993,6 +1046,7 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
                 const asiento = asientosTemporales[id];
                 total += asiento.precio;
                 const formId = 'form-' + id;
+                const datosGuardados = asiento.datos === 'guardado';
                 
                 const html = `
                     <div class="formulario-pasajero">
@@ -1001,7 +1055,7 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
                             <button type="button" class="btn-eliminar" onclick="eliminarAsientoTemporal(${id})">✕ Eliminar</button>
                         </div>
                         
-                        <form id="${formId}" class="formulario-datos">
+                        <form id="${formId}" class="formulario-datos" ${datosGuardados ? 'style="opacity: 0.6; pointer-events: none;"' : ''}>
                             <input type="hidden" name="asiento_id" value="${id}">
                             <input type="hidden" name="asiento_numero" value="${asiento.numero}">
                             <input type="hidden" name="asiento_piso" value="${asiento.piso}">
@@ -1009,7 +1063,7 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
                             
                             <div class="form-group">
                                 <label class="required">Tipo de Documento</label>
-                                <select name="tipo_documento" required>
+                                <select name="tipo_documento" required ${datosGuardados ? 'disabled' : ''}>
                                     <option value="">Seleccionar</option>
                                     <option value="DNI">DNI</option>
                                     <option value="PASAPORTE">PASAPORTE</option>
@@ -1020,42 +1074,42 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
 
                             <div class="form-group">
                                 <label class="required">Número Documento</label>
-                                <input type="text" name="numero_documento" required placeholder="Ej: 12345678">
+                                <input type="text" name="numero_documento" required placeholder="Ej: 12345678" ${datosGuardados ? 'disabled' : ''}>
                             </div>
 
                             <div class="form-group">
                                 <label class="required">Nombres</label>
-                                <input type="text" name="nombres" required placeholder="Nombre completo">
+                                <input type="text" name="nombres" required placeholder="Nombre completo" ${datosGuardados ? 'disabled' : ''}>
                             </div>
 
                             <div class="form-group">
                                 <label class="required">Apellido Paterno</label>
-                                <input type="text" name="apellido_paterno" required placeholder="Apellido paterno">
+                                <input type="text" name="apellido_paterno" required placeholder="Apellido paterno" ${datosGuardados ? 'disabled' : ''}>
                             </div>
 
                             <div class="form-group">
                                 <label>Apellido Materno</label>
-                                <input type="text" name="apellido_materno" placeholder="Apellido materno">
+                                <input type="text" name="apellido_materno" placeholder="Apellido materno" ${datosGuardados ? 'disabled' : ''}>
                             </div>
 
                             <div class="form-group">
                                 <label class="required">Fecha de Nacimiento</label>
-                                <input type="date" name="fecha_nacimiento" required>
+                                <input type="date" name="fecha_nacimiento" required ${datosGuardados ? 'disabled' : ''}>
                             </div>
 
                             <div class="form-group">
                                 <label class="required">Teléfono</label>
-                                <input type="tel" name="telefono" required placeholder="Ej: 987654321">
+                                <input type="tel" name="telefono" required placeholder="Ej: 987654321" ${datosGuardados ? 'disabled' : ''}>
                             </div>
 
                             <div class="form-group">
                                 <label class="required">Email</label>
-                                <input type="email" name="email" required placeholder="tu@email.com">
+                                <input type="email" name="email" required placeholder="tu@email.com" ${datosGuardados ? 'disabled' : ''}>
                             </div>
 
                             <div class="form-group">
                                 <label class="required">Género</label>
-                                <select name="genero" required>
+                                <select name="genero" required ${datosGuardados ? 'disabled' : ''}>
                                     <option value="">Seleccionar</option>
                                     <option value="Masculino">Masculino</option>
                                     <option value="Femenino">Femenino</option>
@@ -1063,8 +1117,8 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
                                 </select>
                             </div>
 
-                            <button type="button" class="btn btn-guardar" onclick="guardarPasajero(${id})">
-                                Guardar Datos
+                            <button type="button" class="btn btn-guardar" onclick="guardarPasajero(${id})" ${datosGuardados ? 'disabled style="background: #4CAF50;"' : ''}>
+                                ${datosGuardados ? '✓ Datos Guardados' : 'Guardar Datos'}
                             </button>
                         </form>
                     </div>
@@ -1112,6 +1166,12 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
                     btn.textContent = '✓ Datos Guardados';
                     btn.disabled = true;
                     btn.style.background = '#4CAF50';
+                    
+                    // Actualizar el botón del asiento
+                    const asientoBtn = document.getElementById('asiento-' + asientoId);
+                    if (asientoBtn) {
+                        asientoBtn.classList.add('seleccionado');
+                    }
                 } else {
                     alert(data.message || 'Error al guardar');
                 }
@@ -1138,6 +1198,9 @@ $asientosSeleccionados = $_SESSION['asientos_seleccionados'] ?? [];
             
             window.location.href = 'metodo_pago.php?viaje_id=' + viaje_id;
         }
+
+        // Inicializar formularios al cargar
+        actualizarFormularios();
     </script>
 </body>
 </html>

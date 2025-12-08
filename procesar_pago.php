@@ -12,13 +12,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
     
+    // FILTRAR SOLO LOS ASIENTOS DEL VIAJE ACTUAL (DOBLE VERIFICACIÓN)
+    $asientosProcesar = [];
+    foreach ($_SESSION['asientos_seleccionados'] as $id => $asiento) {
+        if (is_array($asiento) && isset($asiento['viaje_id']) && $asiento['viaje_id'] == $viaje_id) {
+            $asientosProcesar[$id] = $asiento;
+        }
+    }
+    
+    if (empty($asientosProcesar)) {
+        header('Location: seleccionar_asientos.php?viaje_id=' . $viaje_id);
+        exit;
+    }
+    
     $conexion->begin_transaction();
     
     try {
         $asientosRegistrados = [];
         $pasajerosRegistrados = [];
         
-        foreach ($_SESSION['asientos_seleccionados'] as $asientoId => $asiento) {
+        foreach ($asientosProcesar as $asientoId => $asiento) {
             $pasajero = $asiento['pasajero'];
             
             $queryPasajero = "
@@ -65,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $conexion->query($queryReserva);
             $reserva_id = $conexion->insert_id;
             
-            $queryActualizarAsiento = "UPDATE asientos SET estado = 'ocupado' WHERE id = $asientoId";
+            $queryActualizarAsiento = "UPDATE asientos SET estado = 'ocupado' WHERE id = $asientoId AND viaje_id = $viaje_id";
             $conexion->query($queryActualizarAsiento);
             
             $pasajerosRegistrados[] = [
@@ -87,8 +100,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'fecha_compra' => date('Y-m-d H:i:s')
         ];
         
+        // LIMPIAR COMPLETAMENTE LA SESIÓN
         unset($_SESSION['asientos_seleccionados']);
         unset($_SESSION['viaje_id']);
+        unset($_SESSION['viaje_actual']);
+        
+        // También destruir la sesión si es necesario
+        if (empty($_SESSION)) {
+            session_destroy();
+        }
         
         header('Location: compra_completada.php');
         exit;
