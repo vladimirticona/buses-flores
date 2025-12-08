@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 07-12-2025 a las 00:00:00
+-- Tiempo de generación: 08-12-2025 a las 00:00:00
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -20,9 +20,13 @@ SET time_zone = "+00:00";
 -- Base de datos: `buses_sistema`
 --
 -- Crear y usar la base de datos
-CREATE DATABASE IF NOT EXISTS `buses_sistema`;
+-- Limpiar completamente la base de datos primero
+-- LIMPIAR COMPLETAMENTE TODO
+DROP DATABASE IF EXISTS `buses_sistema`;
+CREATE DATABASE `buses_sistema`;
 USE `buses_sistema`;
 
+SET FOREIGN_KEY_CHECKS = 0;
 -- --------------------------------------------------------
 -- Eliminar tablas existentes
 DROP TABLE IF EXISTS `reservas`;
@@ -51,8 +55,24 @@ INSERT INTO `ciudades` (`id`, `nombre`) VALUES
 (1, 'LIMA'),
 (2, 'ICA'),
 (3, 'NAZCA'),
-(4, 'AREQUIPA');
+(4, 'AREQUIPA'),
+(5, 'CAJAMARCA'),
+(6, 'CAMANA'),
+(7, 'DESAGUADERO'),
+(8, 'CHICLAYO'),
+(9, 'MÁNCORA'),
+(10, 'ILO'),
+(11, 'JULIACA'),
+(12, 'MOQUEGUA'),
+(13, 'PIURA'),
+(14, 'PUNO'),
+(15, 'SULLANA'),
+(16, 'TACNA'),
+(17, 'TRUJILLO'),
+(18, 'TUMBES');
 
+-- Actualizar AUTO_INCREMENT de ciudades a 19
+ALTER TABLE `ciudades` AUTO_INCREMENT = 19;
 -- --------------------------------------------------------
 
 --
@@ -93,7 +113,18 @@ CREATE TABLE `buses` (
 --
 
 INSERT INTO `buses` (`id`, `empresa_id`, `numero_placa`, `modelo`, `capacidad_primer_piso`, `capacidad_segundo_piso`) VALUES
-(1, 1, 'ABC-123', 'BUSSTAR 00', 28, 16);
+(1, 1, 'ABC-123', 'DORADO VIP', 28, 16),
+(2, 1, 'ABC-124', 'DORADO VIP', 28, 16),
+(3, 1, 'ABC-125', 'DORADO VIP', 28, 16),
+(4, 1, 'ABC-126', 'DORADO VIP', 28, 16),
+(5, 1, 'ABC-127', 'DORADO VIP', 28, 16),
+(6, 1, 'ABC-128', 'ECONOMICO', 28, 16),
+(7, 1, 'ABC-129', 'ECONOMICO', 28, 16),
+(8, 1, 'ABC-130', 'ECONOMICO', 28, 16),
+(9, 1, 'ABC-131', 'BUS CAMA', 28, 16),
+(10, 1, 'ABC-132', 'BUS CAMA', 28, 16),
+(11, 1, 'ABC-133', 'DOR VIP 160', 28, 16),
+(12, 1, 'ABC-135', 'DOR VIP 160', 28, 16);
 
 -- --------------------------------------------------------
 
@@ -115,7 +146,28 @@ CREATE TABLE `rutas` (
 --
 
 INSERT INTO `rutas` (`id`, `ciudad_origen_id`, `ciudad_destino_id`, `precio_primer_piso`, `precio_segundo_piso`, `duracion_horas`) VALUES
-(1, 1, 2, 50.00, 45.00, 4);
+(1, 1, 2, 50.00, 45.00, 4),
+(2, 1, 4, 120.00, 100.00, 15),
+(3, 1, 3, 70.00, 60.00, 6),
+(4, 1, 5, 150.00, 130.00, 14),
+(5, 1, 8, 110.00, 95.00, 12),
+(6, 1, 13, 140.00, 120.00, 16),
+(7, 1, 17, 90.00, 75.00, 9),
+(8, 1, 18, 160.00, 140.00, 18),
+(9, 1, 3, 65.00, 55.00, 6),
+(10, 1, 14, 130.00, 110.00, 20),
+(11, 1, 11, 125.00, 105.00, 18),
+(12, 1, 16, 140.00, 120.00, 20),
+(13, 1, 10, 135.00, 115.00, 18),
+(14, 1, 15, 145.00, 125.00, 16),
+(15, 1, 9, 170.00, 150.00, 20),
+(16, 1, 12, 130.00, 110.00, 16),
+-- RUTAS DE REGRESO (destino a origen)
+(17, 2, 1, 50.00, 45.00, 4),  -- ICA → LIMA
+(18, 4, 1, 120.00, 100.00, 15), -- AREQUIPA → LIMA
+(19, 3, 1, 70.00, 60.00, 6),  -- NAZCA → LIMA
+(20, 16, 1, 140.00, 120.00, 20), -- TACNA → LIMA
+(21, 12, 1, 130.00, 110.00, 16); -- MOQUEGUA → LIMA
 
 -- --------------------------------------------------------
 
@@ -124,25 +176,206 @@ INSERT INTO `rutas` (`id`, `ciudad_origen_id`, `ciudad_destino_id`, `precio_prim
 --
 
 CREATE TABLE `viajes` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `ruta_id` int(11) NOT NULL,
   `bus_id` int(11) NOT NULL,
   `fecha` date NOT NULL,
   `hora_salida` time NOT NULL,
   `hora_llegada_aprox` time DEFAULT NULL,
   `direccion_embarque` varchar(255) DEFAULT NULL,
-  `estado` varchar(20) DEFAULT 'disponible'
+  `estado` varchar(20) DEFAULT 'disponible',
+  PRIMARY KEY (`id`),
+  KEY `ruta_id` (`ruta_id`),
+  KEY `bus_id` (`bus_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `viajes`
 --
+-- VIAJES DEL 8 AL 15 DE DICIEMBRE DE 2025
+--
 
-INSERT INTO `viajes` (`id`, `ruta_id`, `bus_id`, `fecha`, `hora_salida`, `hora_llegada_aprox`, `direccion_embarque`, `estado`) VALUES
-(1, 1, 1, '2025-12-06', '07:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
-(2, 1, 1, '2025-12-07', '08:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
-(3, 1, 1, '2025-12-07', '14:00:00', '18:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
-(4, 1, 1, '2025-12-08', '07:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible');
+-- =====================================================
+-- RUTA 12: LIMA → TACNA (20 horas - solo nocturnos)
+-- =====================================================
+INSERT INTO `viajes` (`ruta_id`, `bus_id`, `fecha`, `hora_salida`, `hora_llegada_aprox`, `direccion_embarque`, `estado`) VALUES
+-- 8 diciembre
+(12, 1, '2025-12-08', '20:00:00', '16:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(12, 2, '2025-12-08', '22:00:00', '18:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 9 diciembre
+(12, 3, '2025-12-09', '20:00:00', '16:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(12, 4, '2025-12-09', '22:00:00', '18:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 10 diciembre
+(12, 5, '2025-12-10', '20:00:00', '16:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(12, 6, '2025-12-10', '22:00:00', '18:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 11 diciembre
+(12, 7, '2025-12-11', '20:00:00', '16:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(12, 8, '2025-12-11', '22:00:00', '18:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 12 diciembre
+(12, 9, '2025-12-12', '20:00:00', '16:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(12, 10, '2025-12-12', '22:00:00', '18:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 13 diciembre
+(12, 11, '2025-12-13', '20:00:00', '16:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(12, 12, '2025-12-13', '22:00:00', '18:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 14 diciembre
+(12, 1, '2025-12-14', '20:00:00', '16:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(12, 2, '2025-12-14', '22:00:00', '18:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 15 diciembre
+(12, 3, '2025-12-15', '20:00:00', '16:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(12, 4, '2025-12-15', '22:00:00', '18:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible');
+
+-- =====================================================
+-- RUTA 1: LIMA → ICA (4 horas - todo el día)
+-- =====================================================
+INSERT INTO `viajes` (`ruta_id`, `bus_id`, `fecha`, `hora_salida`, `hora_llegada_aprox`, `direccion_embarque`, `estado`) VALUES
+-- 8 diciembre (2 mañana, 2 tarde)
+(1, 5, '2025-12-08', '06:00:00', '10:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 6, '2025-12-08', '08:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 7, '2025-12-08', '16:00:00', '20:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 8, '2025-12-08', '20:00:00', '00:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 9 diciembre
+(1, 9, '2025-12-09', '06:00:00', '10:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 10, '2025-12-09', '08:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 11, '2025-12-09', '16:00:00', '20:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 12, '2025-12-09', '20:00:00', '00:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 10 diciembre
+(1, 1, '2025-12-10', '06:00:00', '10:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 2, '2025-12-10', '08:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 3, '2025-12-10', '16:00:00', '20:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 4, '2025-12-10', '20:00:00', '00:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 11 diciembre
+(1, 5, '2025-12-11', '06:00:00', '10:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 6, '2025-12-11', '08:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 7, '2025-12-11', '16:00:00', '20:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 8, '2025-12-11', '20:00:00', '00:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 12 diciembre
+(1, 9, '2025-12-12', '06:00:00', '10:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 10, '2025-12-12', '08:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 11, '2025-12-12', '16:00:00', '20:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 12, '2025-12-12', '20:00:00', '00:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 13 diciembre
+(1, 1, '2025-12-13', '06:00:00', '10:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 2, '2025-12-13', '08:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 3, '2025-12-13', '16:00:00', '20:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 4, '2025-12-13', '20:00:00', '00:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 14 diciembre
+(1, 5, '2025-12-14', '06:00:00', '10:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 6, '2025-12-14', '08:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 7, '2025-12-14', '16:00:00', '20:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 8, '2025-12-14', '20:00:00', '00:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 15 diciembre
+(1, 9, '2025-12-15', '06:00:00', '10:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 10, '2025-12-15', '08:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 11, '2025-12-15', '16:00:00', '20:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(1, 12, '2025-12-15', '20:00:00', '00:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible');
+
+-- =====================================================
+-- RUTA 9: LIMA → NAZCA (6 horas - mañana y tarde)
+-- =====================================================
+INSERT INTO `viajes` (`ruta_id`, `bus_id`, `fecha`, `hora_salida`, `hora_llegada_aprox`, `direccion_embarque`, `estado`) VALUES
+-- 8 diciembre
+(9, 1, '2025-12-08', '07:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(9, 2, '2025-12-08', '15:00:00', '21:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 9 diciembre
+(9, 3, '2025-12-09', '07:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(9, 4, '2025-12-09', '15:00:00', '21:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 10 diciembre
+(9, 5, '2025-12-10', '07:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(9, 6, '2025-12-10', '15:00:00', '21:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 11 diciembre
+(9, 7, '2025-12-11', '07:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(9, 8, '2025-12-11', '15:00:00', '21:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 12 diciembre
+(9, 9, '2025-12-12', '07:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(9, 10, '2025-12-12', '15:00:00', '21:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 13 diciembre
+(9, 11, '2025-12-13', '07:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(9, 12, '2025-12-13', '15:00:00', '21:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 14 diciembre
+(9, 1, '2025-12-14', '07:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(9, 2, '2025-12-14', '15:00:00', '21:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 15 diciembre
+(9, 3, '2025-12-15', '07:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(9, 4, '2025-12-15', '15:00:00', '21:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible');
+
+-- =====================================================
+-- RUTA 2: LIMA → AREQUIPA (15 horas - solo nocturnos)
+-- =====================================================
+INSERT INTO `viajes` (`ruta_id`, `bus_id`, `fecha`, `hora_salida`, `hora_llegada_aprox`, `direccion_embarque`, `estado`) VALUES
+-- 8 diciembre
+(2, 5, '2025-12-08', '20:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(2, 6, '2025-12-08', '22:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 9 diciembre
+(2, 7, '2025-12-09', '20:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(2, 8, '2025-12-09', '22:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 10 diciembre
+(2, 9, '2025-12-10', '20:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(2, 10, '2025-12-10', '22:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 11 diciembre
+(2, 11, '2025-12-11', '20:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(2, 12, '2025-12-11', '22:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 12 diciembre
+(2, 1, '2025-12-12', '20:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(2, 2, '2025-12-12', '22:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 13 diciembre
+(2, 3, '2025-12-13', '20:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(2, 4, '2025-12-13', '22:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 14 diciembre
+(2, 5, '2025-12-14', '20:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(2, 6, '2025-12-14', '22:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 15 diciembre
+(2, 7, '2025-12-15', '20:00:00', '11:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+(2, 8, '2025-12-15', '22:00:00', '13:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible');
+
+-- =====================================================
+-- RUTA 16: LIMA → MOQUEGUA (16 horas - solo nocturnos)
+-- =====================================================
+INSERT INTO `viajes` (`ruta_id`, `bus_id`, `fecha`, `hora_salida`, `hora_llegada_aprox`, `direccion_embarque`, `estado`) VALUES
+-- 8 diciembre
+(16, 9, '2025-12-08', '20:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 9 diciembre
+(16, 10, '2025-12-09', '20:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 10 diciembre
+(16, 11, '2025-12-10', '20:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 11 diciembre
+(16, 12, '2025-12-11', '20:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 12 diciembre
+(16, 1, '2025-12-12', '20:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 13 diciembre
+(16, 2, '2025-12-13', '20:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 14 diciembre
+(16, 3, '2025-12-14', '20:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible'),
+-- 15 diciembre
+(16, 4, '2025-12-15', '20:00:00', '12:00:00', 'PASEO LA REPÚBLICA N°627', 'disponible');
+
+-- =====================================================
+-- RUTA DE REGRESO: TACNA → LIMA (20 horas - solo nocturnos)
+-- =====================================================
+INSERT INTO `viajes` (`ruta_id`, `bus_id`, `fecha`, `hora_salida`, `hora_llegada_aprox`, `direccion_embarque`, `estado`) VALUES
+-- 8 diciembre
+(20, 5, '2025-12-08', '18:00:00', '14:00:00', 'TERMINAL TACNA', 'disponible'),
+(20, 6, '2025-12-08', '20:00:00', '16:00:00', 'TERMINAL TACNA', 'disponible'),
+-- 9 diciembre
+(20, 7, '2025-12-09', '18:00:00', '14:00:00', 'TERMINAL TACNA', 'disponible'),
+(20, 8, '2025-12-09', '20:00:00', '16:00:00', 'TERMINAL TACNA', 'disponible'),
+-- 10 diciembre
+(20, 9, '2025-12-10', '18:00:00', '14:00:00', 'TERMINAL TACNA', 'disponible'),
+(20, 10, '2025-12-10', '20:00:00', '16:00:00', 'TERMINAL TACNA', 'disponible'),
+-- 11 diciembre
+(20, 11, '2025-12-11', '18:00:00', '14:00:00', 'TERMINAL TACNA', 'disponible'),
+(20, 12, '2025-12-11', '20:00:00', '16:00:00', 'TERMINAL TACNA', 'disponible'),
+-- 12 diciembre
+(20, 1, '2025-12-12', '18:00:00', '14:00:00', 'TERMINAL TACNA', 'disponible'),
+(20, 2, '2025-12-12', '20:00:00', '16:00:00', 'TERMINAL TACNA', 'disponible'),
+-- 13 diciembre
+(20, 3, '2025-12-13', '18:00:00', '14:00:00', 'TERMINAL TACNA', 'disponible'),
+(20, 4, '2025-12-13', '20:00:00', '16:00:00', 'TERMINAL TACNA', 'disponible'),
+-- 14 diciembre
+(20, 5, '2025-12-14', '18:00:00', '14:00:00', 'TERMINAL TACNA', 'disponible'),
+(20, 6, '2025-12-14', '20:00:00', '16:00:00', 'TERMINAL TACNA', 'disponible'),
+-- 15 diciembre
+(20, 7, '2025-12-15', '18:00:00', '14:00:00', 'TERMINAL TACNA', 'disponible'),
+(20, 8, '2025-12-15', '20:00:00', '16:00:00', 'TERMINAL TACNA', 'disponible');
 
 -- --------------------------------------------------------
 
@@ -157,192 +390,6 @@ CREATE TABLE `asientos` (
   `piso` int(11) NOT NULL,
   `estado` varchar(20) DEFAULT 'disponible'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `asientos`
--- ASIENTOS PARA VIAJE 1 (06/12 07:00)
---
-
--- REEMPLAZA TODOS LOS INSERT de la tabla `asientos` con esto:
-
--- ASIENTOS PARA VIAJE 1 (06/12 07:00)
-INSERT INTO `asientos` (`id`, `viaje_id`, `numero`, `piso`, `estado`) VALUES
--- Primer piso (31-42)
-(1, 1, 31, 1, 'disponible'),
-(2, 1, 32, 1, 'disponible'),
-(3, 1, 33, 1, 'disponible'),
-(4, 1, 34, 1, 'disponible'),
-(5, 1, 35, 1, 'disponible'),
-(6, 1, 36, 1, 'disponible'),
-(7, 1, 37, 1, 'disponible'),
-(8, 1, 38, 1, 'disponible'),
-(9, 1, 39, 1, 'disponible'),
-(10, 1, 40, 1, 'disponible'),
-(11, 1, 41, 1, 'disponible'),
-(12, 1, 42, 1, 'disponible'),
--- Segundo piso (1-30)
-(13, 1, 1, 2, 'disponible'),
-(14, 1, 2, 2, 'disponible'),
-(15, 1, 3, 2, 'disponible'),
-(16, 1, 4, 2, 'disponible'),
-(17, 1, 5, 2, 'disponible'),
-(18, 1, 6, 2, 'disponible'),
-(19, 1, 7, 2, 'disponible'),
-(20, 1, 8, 2, 'disponible'),
-(21, 1, 9, 2, 'disponible'),
-(22, 1, 10, 2, 'disponible'),
-(23, 1, 11, 2, 'disponible'),
-(24, 1, 12, 2, 'disponible'),
-(25, 1, 13, 2, 'disponible'),
-(26, 1, 14, 2, 'disponible'),
-(27, 1, 15, 2, 'disponible'),
-(28, 1, 16, 2, 'disponible'),
-(29, 1, 17, 2, 'disponible'),
-(30, 1, 18, 2, 'disponible'),
-(31, 1, 19, 2, 'disponible'),
-(32, 1, 20, 2, 'disponible'),
-(33, 1, 21, 2, 'disponible'),
-(34, 1, 22, 2, 'disponible'),
-(35, 1, 23, 2, 'disponible'),
-(36, 1, 24, 2, 'disponible'),
-(37, 1, 25, 2, 'disponible'),
-(38, 1, 26, 2, 'disponible'),
-(39, 1, 27, 2, 'disponible'),
-(40, 1, 28, 2, 'disponible'),
-(41, 1, 29, 2, 'disponible'),
-(42, 1, 30, 2, 'disponible'),
-
--- ASIENTOS PARA VIAJE 2 (07/12 08:00)
-(43, 2, 31, 1, 'disponible'),
-(44, 2, 32, 1, 'disponible'),
-(45, 2, 33, 1, 'disponible'),
-(46, 2, 34, 1, 'disponible'),
-(47, 2, 35, 1, 'disponible'),
-(48, 2, 36, 1, 'disponible'),
-(49, 2, 37, 1, 'disponible'),
-(50, 2, 38, 1, 'disponible'),
-(51, 2, 39, 1, 'disponible'),
-(52, 2, 40, 1, 'disponible'),
-(53, 2, 41, 1, 'disponible'),
-(54, 2, 42, 1, 'disponible'),
-(55, 2, 1, 2, 'disponible'),
-(56, 2, 2, 2, 'disponible'),
-(57, 2, 3, 2, 'disponible'),
-(58, 2, 4, 2, 'disponible'),
-(59, 2, 5, 2, 'disponible'),
-(60, 2, 6, 2, 'disponible'),
-(61, 2, 7, 2, 'disponible'),
-(62, 2, 8, 2, 'disponible'),
-(63, 2, 9, 2, 'disponible'),
-(64, 2, 10, 2, 'disponible'),
-(65, 2, 11, 2, 'disponible'),
-(66, 2, 12, 2, 'disponible'),
-(67, 2, 13, 2, 'disponible'),
-(68, 2, 14, 2, 'disponible'),
-(69, 2, 15, 2, 'disponible'),
-(70, 2, 16, 2, 'disponible'),
-(71, 2, 17, 2, 'disponible'),
-(72, 2, 18, 2, 'disponible'),
-(73, 2, 19, 2, 'disponible'),
-(74, 2, 20, 2, 'disponible'),
-(75, 2, 21, 2, 'disponible'),
-(76, 2, 22, 2, 'disponible'),
-(77, 2, 23, 2, 'disponible'),
-(78, 2, 24, 2, 'disponible'),
-(79, 2, 25, 2, 'disponible'),
-(80, 2, 26, 2, 'disponible'),
-(81, 2, 27, 2, 'disponible'),
-(82, 2, 28, 2, 'disponible'),
-(83, 2, 29, 2, 'disponible'),
-(84, 2, 30, 2, 'disponible'),
-
--- ASIENTOS PARA VIAJE 3 (07/12 14:00)
-(85, 3, 31, 1, 'disponible'),
-(86, 3, 32, 1, 'disponible'),
-(87, 3, 33, 1, 'disponible'),
-(88, 3, 34, 1, 'disponible'),
-(89, 3, 35, 1, 'disponible'),
-(90, 3, 36, 1, 'disponible'),
-(91, 3, 37, 1, 'disponible'),
-(92, 3, 38, 1, 'disponible'),
-(93, 3, 39, 1, 'disponible'),
-(94, 3, 40, 1, 'disponible'),
-(95, 3, 41, 1, 'disponible'),
-(96, 3, 42, 1, 'disponible'),
-(97, 3, 1, 2, 'disponible'),
-(98, 3, 2, 2, 'disponible'),
-(99, 3, 3, 2, 'disponible'),
-(100, 3, 4, 2, 'disponible'),
-(101, 3, 5, 2, 'disponible'),
-(102, 3, 6, 2, 'disponible'),
-(103, 3, 7, 2, 'disponible'),
-(104, 3, 8, 2, 'disponible'),
-(105, 3, 9, 2, 'disponible'),
-(106, 3, 10, 2, 'disponible'),
-(107, 3, 11, 2, 'disponible'),
-(108, 3, 12, 2, 'disponible'),
-(109, 3, 13, 2, 'disponible'),
-(110, 3, 14, 2, 'disponible'),
-(111, 3, 15, 2, 'disponible'),
-(112, 3, 16, 2, 'disponible'),
-(113, 3, 17, 2, 'disponible'),
-(114, 3, 18, 2, 'disponible'),
-(115, 3, 19, 2, 'disponible'),
-(116, 3, 20, 2, 'disponible'),
-(117, 3, 21, 2, 'disponible'),
-(118, 3, 22, 2, 'disponible'),
-(119, 3, 23, 2, 'disponible'),
-(120, 3, 24, 2, 'disponible'),
-(121, 3, 25, 2, 'disponible'),
-(122, 3, 26, 2, 'disponible'),
-(123, 3, 27, 2, 'disponible'),
-(124, 3, 28, 2, 'disponible'),
-(125, 3, 29, 2, 'disponible'),
-(126, 3, 30, 2, 'disponible'),
-
--- ASIENTOS PARA VIAJE 4 (08/12 07:00)
-(127, 4, 31, 1, 'disponible'),
-(128, 4, 32, 1, 'disponible'),
-(129, 4, 33, 1, 'disponible'),
-(130, 4, 34, 1, 'disponible'),
-(131, 4, 35, 1, 'disponible'),
-(132, 4, 36, 1, 'disponible'),
-(133, 4, 37, 1, 'disponible'),
-(134, 4, 38, 1, 'disponible'),
-(135, 4, 39, 1, 'disponible'),
-(136, 4, 40, 1, 'disponible'),
-(137, 4, 41, 1, 'disponible'),
-(138, 4, 42, 1, 'disponible'),
-(139, 4, 1, 2, 'disponible'),
-(140, 4, 2, 2, 'disponible'),
-(141, 4, 3, 2, 'disponible'),
-(142, 4, 4, 2, 'disponible'),
-(143, 4, 5, 2, 'disponible'),
-(144, 4, 6, 2, 'disponible'),
-(145, 4, 7, 2, 'disponible'),
-(146, 4, 8, 2, 'disponible'),
-(147, 4, 9, 2, 'disponible'),
-(148, 4, 10, 2, 'disponible'),
-(149, 4, 11, 2, 'disponible'),
-(150, 4, 12, 2, 'disponible'),
-(151, 4, 13, 2, 'disponible'),
-(152, 4, 14, 2, 'disponible'),
-(153, 4, 15, 2, 'disponible'),
-(154, 4, 16, 2, 'disponible'),
-(155, 4, 17, 2, 'disponible'),
-(156, 4, 18, 2, 'disponible'),
-(157, 4, 19, 2, 'disponible'),
-(158, 4, 20, 2, 'disponible'),
-(159, 4, 21, 2, 'disponible'),
-(160, 4, 22, 2, 'disponible'),
-(161, 4, 23, 2, 'disponible'),
-(162, 4, 24, 2, 'disponible'),
-(163, 4, 25, 2, 'disponible'),
-(164, 4, 26, 2, 'disponible'),
-(165, 4, 27, 2, 'disponible'),
-(166, 4, 28, 2, 'disponible'),
-(167, 4, 29, 2, 'disponible'),
-(168, 4, 30, 2, 'disponible');
 
 -- --------------------------------------------------------
 
@@ -439,11 +486,8 @@ ALTER TABLE `rutas`
 
 --
 -- Indices de la tabla `viajes`
---
-ALTER TABLE `viajes`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `ruta_id` (`ruta_id`),
-  ADD KEY `bus_id` (`bus_id`);
+-- NOTA: La PRIMARY KEY ya fue definida en la creación de la tabla
+-- Solo mantenemos las claves foráneas aquí
 
 --
 -- AUTO_INCREMENT de las tablas volcadas
@@ -453,19 +497,19 @@ ALTER TABLE `viajes`
 -- AUTO_INCREMENT de la tabla `asientos`
 --
 ALTER TABLE `asientos`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=225;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `buses`
 --
 ALTER TABLE `buses`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT de la tabla `ciudades`
 --
 ALTER TABLE `ciudades`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT de la tabla `empresas`
@@ -489,13 +533,13 @@ ALTER TABLE `reservas`
 -- AUTO_INCREMENT de la tabla `rutas`
 --
 ALTER TABLE `rutas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT de la tabla `viajes`
 --
 ALTER TABLE `viajes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=500;
 
 --
 -- Restricciones para tablas volcadas
@@ -534,7 +578,44 @@ ALTER TABLE `rutas`
 ALTER TABLE `viajes`
   ADD CONSTRAINT `viajes_ibfk_1` FOREIGN KEY (`ruta_id`) REFERENCES `rutas` (`id`),
   ADD CONSTRAINT `viajes_ibfk_2` FOREIGN KEY (`bus_id`) REFERENCES `buses` (`id`);
-COMMIT;
+
+-- =====================================================
+-- CREAR ASIENTOS PARA TODOS LOS VIAJES NUEVOS (8 al 15 dic)
+-- =====================================================
+
+-- Insertar asientos para TODOS los viajes recién creados (del 8 al 15 de diciembre)
+INSERT INTO `asientos` (`viaje_id`, `numero`, `piso`, `estado`)
+SELECT 
+    v.id as viaje_id,
+    a.numero,
+    a.piso,
+    'disponible' as estado
+FROM 
+    `viajes` v
+    CROSS JOIN (
+        -- Primer piso (31-42)
+        SELECT 31 as numero, 1 as piso UNION ALL SELECT 32, 1 UNION ALL SELECT 33, 1 UNION ALL 
+        SELECT 34, 1 UNION ALL SELECT 35, 1 UNION ALL SELECT 36, 1 UNION ALL 
+        SELECT 37, 1 UNION ALL SELECT 38, 1 UNION ALL SELECT 39, 1 UNION ALL 
+        SELECT 40, 1 UNION ALL SELECT 41, 1 UNION ALL SELECT 42, 1 UNION ALL
+        -- Segundo piso (1-30)
+        SELECT 1, 2 UNION ALL SELECT 2, 2 UNION ALL SELECT 3, 2 UNION ALL SELECT 4, 2 UNION ALL 
+        SELECT 5, 2 UNION ALL SELECT 6, 2 UNION ALL SELECT 7, 2 UNION ALL SELECT 8, 2 UNION ALL 
+        SELECT 9, 2 UNION ALL SELECT 10, 2 UNION ALL SELECT 11, 2 UNION ALL SELECT 12, 2 UNION ALL 
+        SELECT 13, 2 UNION ALL SELECT 14, 2 UNION ALL SELECT 15, 2 UNION ALL SELECT 16, 2 UNION ALL 
+        SELECT 17, 2 UNION ALL SELECT 18, 2 UNION ALL SELECT 19, 2 UNION ALL SELECT 20, 2 UNION ALL 
+        SELECT 21, 2 UNION ALL SELECT 22, 2 UNION ALL SELECT 23, 2 UNION ALL SELECT 24, 2 UNION ALL 
+        SELECT 25, 2 UNION ALL SELECT 26, 2 UNION ALL SELECT 27, 2 UNION ALL SELECT 28, 2 UNION ALL 
+        SELECT 29, 2 UNION ALL SELECT 30, 2
+    ) a
+WHERE 
+    v.fecha BETWEEN '2025-12-08' AND '2025-12-15';
+
+-- Actualizar AUTO_INCREMENT para asientos
+ALTER TABLE `asientos` AUTO_INCREMENT = 10000;
+
+-- Habilitar las restricciones de clave foránea
+SET FOREIGN_KEY_CHECKS = 1;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
